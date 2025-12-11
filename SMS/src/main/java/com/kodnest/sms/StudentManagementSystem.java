@@ -3,22 +3,21 @@ package com.kodnest.sms;
 import java.awt.EventQueue;
 
 import javax.swing.JOptionPane;
-import javax.swing.UIManager;
+//import javax.swing.UIManager;
 
 import com.kodnest.sms.ui.swing.MainFrame;
 import com.kodnest.sms.util.HibernateUtil;
 
-public class StudentManagementSystem  {
+public class StudentManagementSystem {
 
     public static void main(String[] args) {
-        // 1. Optional: make UI look like the OS (Windows theme, etc.)
 //        try {
+//            // Optional: use system look & feel (makes it look more native)
 //            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-//        } catch (Exception ignore) {
-//        }
+//        } catch (Exception ignore) {}
 
-        // 2. Initialize Hibernate early (fail fast if config is wrong)
         try {
+            // 🔹 Force Hibernate init at startup (so if config is wrong, you fail fast)
             HibernateUtil.getSessionFactory();
         } catch (Throwable ex) {
             ex.printStackTrace();
@@ -31,19 +30,15 @@ public class StudentManagementSystem  {
             System.exit(1);
         }
 
-        // 3. Start Swing UI on Event Dispatch Thread
+        // 🔹 Start Swing UI on Event Dispatch Thread
         EventQueue.invokeLater(() -> {
             MainFrame frame = new MainFrame();
             frame.setVisible(true);
         });
 
-        // 4. Ensure Hibernate is closed when JVM exits
+        // 🔹 Ensure Hibernate closes when JVM exits
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            try {
-                HibernateUtil.shutdown();   // make sure this method exists in HibernateUtil
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+            HibernateUtil.shutdown();
         }));
     }
 }
